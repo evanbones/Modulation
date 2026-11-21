@@ -15,6 +15,8 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.client.Camera;
 import net.minecraft.client.CloudStatus;
 import net.minecraft.client.Minecraft;
@@ -56,7 +58,11 @@ public final class ImprovedFog {
 
     private static final Set<String> PATCHED_PROGRAMS = ConcurrentHashMap.newKeySet();
 
+    private static final int MAX_SECONDARY_VIEWPORTS = 8;
+    private static final Int2ObjectMap<RenderTarget[]> SECONDARY_TARGETS = new Int2ObjectOpenHashMap<>();
+
     private static RenderTarget skyTarget;
+    private static RenderTarget[] mainTargets;
     private static RenderTarget cloudsTarget;
     private static boolean active;
     private static boolean capturingClouds;
@@ -141,6 +147,7 @@ public final class ImprovedFog {
 
     public static void captureBackground(LevelRenderer levelRenderer, Camera camera, Matrix4f frustumMatrix, Matrix4f projectionMatrix, float partialTick) {
         active = false;
+        restoreMainTargets();
         if (!enabled()) {
             release();
             return;
@@ -150,6 +157,10 @@ public final class ImprovedFog {
         sceneFramebuffer = GlStateManager.getBoundFramebuffer();
         int width = GlStateManager.Viewport.width();
         int height = GlStateManager.Viewport.height();
+        RenderTarget window = minecraft.getMainRenderTarget();
+        if (width != window.width || height != window.height) {
+            useSecondaryTargets(width, height);
+        }
         ensureTargets(width, height);
 
         GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, sceneFramebuffer);
@@ -310,17 +321,16 @@ public final class ImprovedFog {
             expectingCloudCall = false;
         }
 
-        if (!active) {
-            return;
+        if (active) {
+            active = false;
+            int previous = GlStateManager._getActiveTexture();
+            for (int unit : new int[]{SKY_UNIT, CLOUDS_UNIT, CLOUDS_DEPTH_UNIT}) {
+                GlStateManager._activeTexture(GL30.GL_TEXTURE0 + unit);
+                GlStateManager._bindTexture(0);
+            }
+            GlStateManager._activeTexture(previous);
         }
-
-        active = false;
-        int previous = GlStateManager._getActiveTexture();
-        for (int unit : new int[]{SKY_UNIT, CLOUDS_UNIT, CLOUDS_DEPTH_UNIT}) {
-            GlStateManager._activeTexture(GL30.GL_TEXTURE0 + unit);
-            GlStateManager._bindTexture(0);
-        }
-        GlStateManager._activeTexture(previous);
+        restoreMainTargets();
     }
 
     public static void bindBackgroundTextures() {
@@ -410,7 +420,44 @@ public final class ImprovedFog {
         }
     }
 
+    private static void useSecondaryTargets(int width, int height) {
+        mainTargets = new RenderTarget[]{skyTarget, cloudsTarget};
+        RenderTarget[] targets = SECONDARY_TARGETS.get(viewportKey(width, height));
+        skyTarget = targets != null ? targets[0] : null;
+        cloudsTarget = targets != null ? targets[1] : null;
+    }
+
+    private static void restoreMainTargets() {
+        if (mainTargets == null) {
+            return;
+        }
+        if (skyTarget != null) {
+            int key = viewportKey(skyTarget.width, skyTarget.height);
+            if (!SECONDARY_TARGETS.containsKey(key) && SECONDARY_TARGETS.size() >= MAX_SECONDARY_VIEWPORTS) {
+                destroySecondaryTargets();
+            }
+            SECONDARY_TARGETS.put(key, new RenderTarget[]{skyTarget, cloudsTarget});
+        }
+        skyTarget = mainTargets[0];
+        cloudsTarget = mainTargets[1];
+        mainTargets = null;
+    }
+
+    private static int viewportKey(int width, int height) {
+        return width << 16 | height & 0xFFFF;
+    }
+
+    private static void destroySecondaryTargets() {
+        for (RenderTarget[] targets : SECONDARY_TARGETS.values()) {
+            targets[0].destroyBuffers();
+            targets[1].destroyBuffers();
+        }
+        SECONDARY_TARGETS.clear();
+    }
+
     private static void release() {
+        restoreMainTargets();
+        destroySecondaryTargets();
         cloudsReplaced = false;
         expectingCloudCall = false;
         if (skyTarget != null) {

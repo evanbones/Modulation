@@ -1,14 +1,8 @@
-The following files in Modulation contain code and assets from The Copperier Age
+The following assets in Modulation are from The Copperier Age
 (https://github.com/FrozenBlock/The-Copperier-Age), Copyright (c) 2025-2026 FrozenBlock,
 licensed under the FrozenBlock Modding Oasis License v1.0 reproduced below.
 They are not covered by Modulation's MIT license.
 
-src/main/java/com/evandev/modulation/items/api/ItemTooltipHelper.java
-src/main/java/com/evandev/modulation/items/api/OxidizableItemHelper.java
-src/main/java/com/evandev/modulation/items/impl/ItemOxidizationCacheInterface.java
-src/main/java/com/evandev/modulation/mixin/minecraft/visual/ItemMixin.java
-src/main/java/com/evandev/modulation/mixin/minecraft/visual/ItemStackMixin.java
-src/main/java/com/evandev/modulation/mixin/minecraft/visual/client/GuiGraphicsMixin.java
 src/main/resources/assets/modulation/textures/gui/sprites/container/slot_infested_overlay.png
 src/main/resources/assets/modulation/textures/gui/sprites/container/slot_redstone_overlay.png
 src/main/resources/assets/modulation/textures/gui/sprites/container/slot_waxed_overlay.png

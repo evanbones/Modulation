@@ -31,6 +31,7 @@ public class VanillaGameplayModule extends AbstractModule {
     public static final BooleanTweak NETHER_CAULDRON = DEF.bool("nether_cauldron", false);
     public static final BooleanTweak FIRE_ASPECT_IS_FLINT_AND_STEEL = DEF.bool("fire_aspect_is_flint_and_steel", false);
     public static final BooleanTweak NO_CHEST_WHEN_TARGETED = DEF.bool("no_chest_when_targeted", false);
+    public static final BooleanTweak REVEAL_TARGETING_MONSTERS = DEF.bool("reveal_targeting_monsters", false).requires(NO_CHEST_WHEN_TARGETED);
     public static final BooleanTweak DISABLE_PATH_CREATION = DEF.bool("disable_path_creation", false);
     public static final BooleanTweak DISABLE_FARMLAND_CREATION = DEF.bool("disable_farmland_creation", false);
     public static final BooleanTweak DISABLE_ENDER_PEARL_DAMAGE = DEF.bool("disable_ender_pearl_damage", false);

@@ -5,7 +5,6 @@ package com.evandev.modulation.mixin.minecraft.fog.client;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.moulberry.mixinconstraints.annotations.IfMinecraftVersion;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.CloudRenderer;
 //? if >=26.2
@@ -14,7 +13,6 @@ import net.minecraft.client.renderer.LevelRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-@IfMinecraftVersion(minVersion = "26.1", maxVersion = "26.3", maxInclusive = false)
 @Mixin(CloudRenderer.class)
 public abstract class CloudRendererMixin {
 
@@ -52,12 +50,4 @@ public abstract class CloudRendererMixin {
     }
     //?}
 }
-*///?} else {
-import com.moulberry.mixinconstraints.annotations.IfMinecraftVersion;
-import org.spongepowered.asm.mixin.Mixin;
-
-@IfMinecraftVersion(minVersion = "26.1", maxVersion = "26.3", maxInclusive = false)
-@Mixin(targets = "net.minecraft.client.renderer.CloudRenderer")
-public class CloudRendererMixin {
-}
-//?}
+*///?}

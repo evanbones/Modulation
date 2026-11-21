@@ -7,7 +7,6 @@ import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
-import com.moulberry.mixinconstraints.annotations.IfMinecraftVersion;
 import com.moulberry.mixinconstraints.annotations.IfModLoaded;
 import net.caffeinemc.mods.sodium.client.gl.shader.GlShader;
 import net.caffeinemc.mods.sodium.client.gl.shader.ShaderConstants;
@@ -25,7 +24,6 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 
 @IfModLoaded("sodium")
-@IfMinecraftVersion(minVersion = "26.1", maxVersion = "26.2", maxInclusive = false)
 @Mixin(value = ShaderLoader.class, remap = false)
 public abstract class SodiumDistanceFogShaderLoaderMixin {
 
@@ -76,12 +74,4 @@ public abstract class SodiumDistanceFogShaderLoaderMixin {
         }
     }
 }
-*///?} else {
-import com.moulberry.mixinconstraints.annotations.IfMinecraftVersion;
-import org.spongepowered.asm.mixin.Mixin;
-
-@IfMinecraftVersion(minVersion = "26.1", maxVersion = "26.2", maxInclusive = false)
-@Mixin(targets = "net.caffeinemc.mods.sodium.client.gl.shader.ShaderLoader", remap = false)
-public abstract class SodiumDistanceFogShaderLoaderMixin {
-}
-//?}
+*///?}

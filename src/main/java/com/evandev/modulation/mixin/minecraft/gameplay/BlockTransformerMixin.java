@@ -5,7 +5,6 @@ package com.evandev.modulation.mixin.minecraft.gameplay;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
-import com.moulberry.mixinconstraints.annotations.IfMinecraftVersion;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.BlockTransformer;
 import net.minecraft.sounds.SoundEvents;
@@ -17,7 +16,6 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
-@IfMinecraftVersion(minVersion = "26.3")
 @Mixin(BlockTransformer.class)
 public abstract class BlockTransformerMixin {
 
@@ -48,12 +46,4 @@ public abstract class BlockTransformerMixin {
         return VanillaGameplayModule.DISABLE_PATH_CREATION.on() && data.sound().is(SoundEvents.SHOVEL_FLATTEN.key());
     }
 }
-*///?} else {
-import com.moulberry.mixinconstraints.annotations.IfMinecraftVersion;
-import org.spongepowered.asm.mixin.Mixin;
-
-@IfMinecraftVersion(minVersion = "26.3")
-@Mixin(targets = "net.minecraft.core.component.BlockTransformer")
-public class BlockTransformerMixin {
-}
-//?}
+*///?}

@@ -3,7 +3,7 @@ package com.evandev.modulation.neoforge;
 //? if neoforge {
 import com.evandev.modulation.CommonClass;
 import com.evandev.modulation.Constants;
-import com.evandev.modulation.items.api.OxidizableItemHelper;
+import com.evandev.modulation.modules.vanilla.itemhints.ItemHints;
 import com.evandev.modulation.neoforge.client.ClientConfigSetup;
 import com.evandev.modulation.neoforge.client.ModulationClientEvents;
 import com.evandev.modulation.registry.ModMemoryTypes;
@@ -12,6 +12,7 @@ import com.evandev.modulation.registry.ModSensorTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.sensing.SensorType;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -19,8 +20,10 @@ import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.TagsUpdatedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.datamaps.DataMapsUpdatedEvent;
 //? if <26.1 {
 import com.evandev.modulation.client.compat.FiguraClientHandler;
 import com.evandev.modulation.networking.FiguraClearPayload;
@@ -58,6 +61,8 @@ public class ModulationNeoForge {
 
         NeoForge.EVENT_BUS.addListener(this::onServerTick);
         NeoForge.EVENT_BUS.addListener(this::onRegisterCommands);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, this::onTagsUpdated);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, this::onDataMapsUpdated);
 
         //? if >=26.1 {
         /*if (FMLEnvironment.getDist().isClient()) {
@@ -94,8 +99,15 @@ public class ModulationNeoForge {
     private void commonSetup(final FMLCommonSetupEvent event) {
         event.enqueueWork(() -> {
             CommonClass.init();
-            OxidizableItemHelper.populateCache(BuiltInRegistries.ITEM);
         });
+    }
+
+    private void onTagsUpdated(TagsUpdatedEvent event) {
+        ItemHints.invalidate();
+    }
+
+    private void onDataMapsUpdated(DataMapsUpdatedEvent event) {
+        ItemHints.invalidate();
     }
 
     private void onRegisterCommands(RegisterCommandsEvent event) {

@@ -7,7 +7,6 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.moulberry.mixinconstraints.annotations.IfMinecraftVersion;
 import com.moulberry.mixinconstraints.annotations.IfModLoaded;
 import net.caffeinemc.mods.sodium.client.render.chunk.ShaderChunkRenderer;
 import net.caffeinemc.mods.sodium.client.render.chunk.terrain.TerrainRenderPass;
@@ -17,7 +16,6 @@ import org.spongepowered.asm.mixin.injection.At;
 /^import net.minecraft.client.renderer.oit.OitPipelineSet;^/
 
 @IfModLoaded("sodium")
-@IfMinecraftVersion(minVersion = "26.2")
 @Mixin(value = ShaderChunkRenderer.class, remap = false)
 public abstract class SodiumDistanceFogPipelineMixin {
 
@@ -49,12 +47,4 @@ public abstract class SodiumDistanceFogPipelineMixin {
         return DistanceFog.sodiumPipeline(pipeline);
     }
 }
-*///?} else {
-import com.moulberry.mixinconstraints.annotations.IfMinecraftVersion;
-import org.spongepowered.asm.mixin.Mixin;
-
-@IfMinecraftVersion(minVersion = "26.2")
-@Mixin(targets = "net.caffeinemc.mods.sodium.client.render.chunk.ShaderChunkRenderer", remap = false)
-public abstract class SodiumDistanceFogPipelineMixin {
-}
-//?}
+*///?}

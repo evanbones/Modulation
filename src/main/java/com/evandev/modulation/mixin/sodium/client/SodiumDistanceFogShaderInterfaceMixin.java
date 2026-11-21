@@ -9,7 +9,6 @@ import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuTexture;
-import com.moulberry.mixinconstraints.annotations.IfMinecraftVersion;
 import com.moulberry.mixinconstraints.annotations.IfModLoaded;
 import net.caffeinemc.mods.sodium.client.gl.shader.uniform.GlUniformInt;
 import net.caffeinemc.mods.sodium.client.render.chunk.shader.ChunkShaderOptions;
@@ -26,7 +25,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @IfModLoaded("sodium")
-@IfMinecraftVersion(minVersion = "26.1", maxVersion = "26.2", maxInclusive = false)
 @Mixin(value = DefaultShaderInterface.class, remap = false)
 public abstract class SodiumDistanceFogShaderInterfaceMixin {
 
@@ -97,12 +95,4 @@ public abstract class SodiumDistanceFogShaderInterfaceMixin {
         uniform.setInt(unit);
     }
 }
-*///?} else {
-import com.moulberry.mixinconstraints.annotations.IfMinecraftVersion;
-import org.spongepowered.asm.mixin.Mixin;
-
-@IfMinecraftVersion(minVersion = "26.1", maxVersion = "26.2", maxInclusive = false)
-@Mixin(targets = "net.caffeinemc.mods.sodium.client.render.chunk.shader.DefaultShaderInterface", remap = false)
-public abstract class SodiumDistanceFogShaderInterfaceMixin {
-}
-//?}
+*///?}

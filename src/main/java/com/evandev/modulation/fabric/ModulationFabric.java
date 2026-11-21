@@ -2,7 +2,7 @@ package com.evandev.modulation.fabric;
 
 //? if fabric {
 /*import com.evandev.modulation.CommonClass;
-import com.evandev.modulation.items.api.OxidizableItemHelper;
+import com.evandev.modulation.modules.vanilla.itemhints.ItemHints;
 import com.evandev.modulation.registry.ModMemoryTypes;
 import com.evandev.modulation.registry.ModRegistry;
 import com.evandev.modulation.registry.ModSensorTypes;
@@ -39,9 +39,7 @@ public class ModulationFabric implements ModInitializer {
 
         CommonClass.init();
 
-        CommonLifecycleEvents.TAGS_LOADED.register((registries, client) -> {
-            OxidizableItemHelper.populateCache(BuiltInRegistries.ITEM);
-        });
+        CommonLifecycleEvents.TAGS_LOADED.register((registries, client) -> ItemHints.invalidate());
 
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
             CommonClass.registerCommands(dispatcher);
