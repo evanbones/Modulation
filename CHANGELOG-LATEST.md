@@ -7,3 +7,4 @@
 
 - Fixed shift-clicking items with Disable Creative Inventory only deleting them from the hotbar.
     - It now deletes them from any inventory slot, like vanilla Creative.
+- Fixed Improved Fog with Iris shaders.

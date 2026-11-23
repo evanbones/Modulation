@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Fixed shift-clicking items with Disable Creative Inventory only deleting them from the hotbar.
     - It now deletes them from any inventory slot, like vanilla Creative.
+- Fixed Improved Fog with Iris shaders.
 
 ## [4.3.0] - 2026-11-21
 
