@@ -4,6 +4,7 @@ package com.evandev.modulation.client;
 /*import com.evandev.modulation.Constants;
 import com.evandev.modulation.mixin.minecraft.accessor.RenderPipelinesAccessor;
 import com.evandev.modulation.modules.vanilla.VanillaBugfixesModule;
+import com.evandev.modulation.platform.Services;
 import com.mojang.blaze3d.pipeline.BlendFunction;
 import com.mojang.blaze3d.pipeline.ColorTargetState;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
@@ -24,6 +25,9 @@ import org.joml.Vector3f;
 import org.joml.Vector4f;
 import org.jspecify.annotations.Nullable;
 
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 import java.util.OptionalDouble;
 //? if >=26.3 {
 /^import com.mojang.blaze3d.GpuFormat;
@@ -103,7 +107,38 @@ public final class DistanceFog {
     private static boolean active;
 
     public static boolean enabled() {
-        return VanillaBugfixesModule.IMPROVED_FOG.on();
+        return VanillaBugfixesModule.IMPROVED_FOG.on() && !IrisCheck.shaderPackInUse();
+    }
+
+    private static final class IrisCheck {
+        private static final @Nullable MethodHandle SHADER_PACK_IN_USE = find();
+
+        static boolean shaderPackInUse() {
+            if (SHADER_PACK_IN_USE == null) {
+                return false;
+            }
+            try {
+                return (boolean) SHADER_PACK_IN_USE.invokeExact();
+            } catch (Throwable throwable) {
+                return false;
+            }
+        }
+
+        private static @Nullable MethodHandle find() {
+            if (!Services.PLATFORM.isModLoaded("iris")) {
+                return null;
+            }
+            try {
+                Class<?> api = Class.forName("net.irisshaders.iris.api.v0.IrisApi");
+                Object instance = api.getMethod("getInstance").invoke(null);
+                return MethodHandles.publicLookup()
+                        .findVirtual(api, "isShaderPackInUse", MethodType.methodType(boolean.class))
+                        .bindTo(instance);
+            } catch (ReflectiveOperationException | RuntimeException exception) {
+                Constants.LOG.warn("Uh oh, did Iris update? Improved Fog may conflict with shaders, please report this to Modulation!", exception);
+                return null;
+            }
+        }
     }
 
     public static boolean isActive() {

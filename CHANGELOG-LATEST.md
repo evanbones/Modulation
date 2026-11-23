@@ -1,14 +1,9 @@
 ### Added
 
-- Added a Reveal Targeting Monsters option under Cannot Open Chest When Targeted:
-    - When a loot container refuses to open, the monsters targeting you glow for a few seconds so you can find them.
-
-### Changed
-
-- Rewrote the Better Copper Tooltips and item icon overlays.
-    - They also now follow NeoForge's waxing and oxidation data maps, so modded copper blocks registered there are
-      recognised.
+- Added Targeting Check Range and Reveal Duration options to configure how far Cannot Open Chest When Targeted looks
+  for monsters and how long Reveal Targeting Monsters makes them glow.
 
 ### Fixed
 
-- Fixed Improved Fog stuttering with Vista's TVs.
+- Fixed shift-clicking items with Disable Creative Inventory only deleting them from the hotbar.
+    - It now deletes them from any inventory slot, like vanilla Creative.

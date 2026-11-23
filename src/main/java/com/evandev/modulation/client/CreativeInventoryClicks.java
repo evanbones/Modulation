@@ -43,7 +43,7 @@ public final class CreativeInventoryClicks {
             EntityActions.drop(mc.player, mc.player.inventoryMenu.getCarried(), true);
             mc.gameMode.handleCreativeModeItemDrop(mc.player.inventoryMenu.getCarried());
             mc.player.inventoryMenu.setCarried(ItemStack.EMPTY);
-        } else if (type == ClickType.QUICK_MOVE && slot != null && slot.container instanceof Inventory && Inventory.isHotbarSlot(slot.getContainerSlot())) {
+        } else if (type == ClickType.QUICK_MOVE && slot != null && slot.container instanceof Inventory) {
             if (slot.hasItem()) {
                 slot.setByPlayer(ItemStack.EMPTY);
                 mc.gameMode.handleCreativeModeItemAdd(ItemStack.EMPTY, slot.index);

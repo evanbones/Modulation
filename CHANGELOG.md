@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.4.0] - 2026-11-23
+
+### Added
+
+- Added Targeting Check Range and Reveal Duration options to configure how far Cannot Open Chest When Targeted looks
+  for monsters and how long Reveal Targeting Monsters makes them glow.
+
+### Fixed
+
+- Fixed shift-clicking items with Disable Creative Inventory only deleting them from the hotbar.
+    - It now deletes them from any inventory slot, like vanilla Creative.
+
 ## [4.3.0] - 2026-11-21
 
 ### Added

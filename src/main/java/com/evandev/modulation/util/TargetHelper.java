@@ -14,9 +14,6 @@ import java.util.List;
 
 public class TargetHelper {
 
-    private static final double TARGET_RANGE = 16.0;
-    private static final int REVEAL_TICKS = 60;
-
     public static boolean isLootContainerBlocked(Level level, BlockPos pos, Player player) {
         BlockEntity blockEntity = level.getBlockEntity(pos);
         if (!(blockEntity instanceof RandomizableContainer container) || container.getLootTable() == null) {
@@ -28,7 +25,7 @@ public class TargetHelper {
         }
         if (!level.isClientSide() && VanillaGameplayModule.REVEAL_TARGETING_MONSTERS.on()) {
             for (Mob mob : targeting) {
-                mob.addEffect(new MobEffectInstance(MobEffects.GLOWING, REVEAL_TICKS));
+                mob.addEffect(new MobEffectInstance(MobEffects.GLOWING, VanillaGameplayModule.REVEAL_TARGETING_TICKS.get()));
             }
         }
         return true;
@@ -38,6 +35,6 @@ public class TargetHelper {
         if (player.isCreative() || player.isSpectator()) {
             return List.of();
         }
-        return level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(TARGET_RANGE), mob -> mob.isAlive() && mob.getTarget() == player);
+        return level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(VanillaGameplayModule.TARGETED_CHEST_RANGE.get()), mob -> mob.isAlive() && mob.getTarget() == player);
     }
 }
