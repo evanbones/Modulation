@@ -19,6 +19,7 @@ Walk seamlessly through foliage with customizable movement mechanics and visual 
 * Walk through leaf blocks with configurable movement drag (`base_drag` and `max_drag`).
 * Enable or disable passable behavior per leaf type (Pale Oak, Tinted Leaves, Tinted Needles, Cherry Leaves, etc.).
 * Dynamic leaf rustling sound effects and leaf/cherry petal particles as entities pass through leaves (with optional *Vanilla Backport* integration).
+* Leaves from every mod can stop suffocating you and blocking your view, and spawns can be kept off leaves.
 
 ![Passable Foliage Showcase](https://raw.githubusercontent.com/evanbones/Modulation/refs/heads/1.21.1/images/passable_foliage.png)
 
@@ -46,6 +47,7 @@ Clear visual indicators and info tooltips for items in your inventory!
 * Enhanced copper item tooltips showing oxidation state (Oxidized, Weathered, Exposed, Waxed) and waxing status.
 * Palette adjustments for softer, prettier map colors.
 * Adjusts sign text colors for higher contrast and legibility.
+* Option to hide your own potion effect particles in first person.
 
 ![Tooltips & Visual Overlays Showcase](https://raw.githubusercontent.com/evanbones/Modulation/refs/heads/1.21.1/images/tooltips_overlays.png)
 
@@ -108,6 +110,7 @@ Small gameplay tweaks that make survival feel more natural. Inspired by Forgery/
 * Prevents opening chests, barrels, and shulker boxes while actively targeted by hostile monsters.
 * Leaves act as a solid surface, so torches, rails, ladders, signs, and other blocks can be placed on and attached to them.
 * Hostile mobs dismount boats when attacked, so they can no longer be trapped in a boat and cheesed.
+* Options for boss sounds (wither spawn, dragon death, end portal) heard only nearby, and advancement messages shown only to the player who earned them.
 * Options to disable in-world axe stripping (logs/wood, including modded logs), copper scraping (wax/oxidation), dirt path creation (shovels), and farmland tilling (hoes).
 
 ---

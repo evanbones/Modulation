@@ -22,6 +22,7 @@ public class VanillaVisualModule extends AbstractModule {
     public static final BooleanTweak LEGIBLE_SIGNS = DEF.bool("legible_signs", true);
     public static final BooleanTweak LESS_ANNOYING_FIRE = DEF.bool("less_annoying_fire", false);
     public static final BooleanTweak PIXEL_CONSISTENT_BLOCK_DROPS = DEF.bool("pixel_consistent_block_drops", false);
+    public static final BooleanTweak HIDE_OWN_EFFECT_PARTICLES = DEF.bool("hide_own_effect_particles", false);
     private static final String SMOOTH_LIGHT_GROUP = "smooth_light";
     public static final BooleanTweak SMOOTH_LIGHT = DEF.bool("smooth_light", false).group(SMOOTH_LIGHT_GROUP);
     public static final BooleanTweak SMOOTH_LIGHT_FADE_OUT_ONLY = DEF.bool("smooth_light_fade_out_only", false)

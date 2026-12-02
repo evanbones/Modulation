@@ -21,6 +21,8 @@ public class PassableFoliageModule extends AbstractModule {
     public static final BooleanTweak ENABLE_CHERRY_LEAVES = DEF.bool("enable_cherry_leaves", true).requires(ENABLE_PASSABLE_FOLIAGE);
     public static final DoubleTweak BASE_DRAG = DEF.decimal("base_drag", 0.30);
     public static final DoubleTweak MAX_DRAG = DEF.decimal("max_drag", 0.70);
+    public static final BooleanTweak LEAVES_NOT_SUFFOCATING = DEF.bool("leaves_not_suffocating", false);
+    public static final BooleanTweak NO_LEAF_SPAWNS = DEF.bool("no_leaf_spawns", false);
     public static final BooleanTweak ENABLE_LEAF_SOUNDS = DEF.bool("enable_leaf_sounds", true).requires(ENABLE_PASSABLE_FOLIAGE);
 
     public PassableFoliageModule() {

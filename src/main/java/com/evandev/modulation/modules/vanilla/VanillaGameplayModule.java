@@ -42,6 +42,9 @@ public class VanillaGameplayModule extends AbstractModule {
     public static final BooleanTweak WATER_BOTTLES_ON_CONCRETE = DEF.bool("water_bottles_on_concrete", false);
     public static final BooleanTweak LEAVES_SUPPORT_BLOCKS = DEF.bool("leaves_support_blocks", false);
     public static final BooleanTweak MONSTERS_LEAVE_BOATS = DEF.bool("monsters_leave_boats", false);
+    //? if <26.1
+    public static final BooleanTweak LOCALIZED_BOSS_SOUNDS = DEF.bool("localized_boss_sounds", false);
+    public static final BooleanTweak PRIVATE_ADVANCEMENT_MESSAGES = DEF.bool("private_advancement_messages", false);
 
     public VanillaGameplayModule() {
         super(DEF);
