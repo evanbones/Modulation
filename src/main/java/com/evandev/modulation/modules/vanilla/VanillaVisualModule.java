@@ -44,7 +44,7 @@ public class VanillaVisualModule extends AbstractModule {
             VANILLA_COLORS = new IdentityHashMap<>();
 
             NICER_COLORS.put(MapColor.GRASS, 0x8EB971);
-            NICER_COLORS.put(MapColor.SAND, 0xF7E9E3);
+            NICER_COLORS.put(MapColor.SAND, 0xF7E9A3);
             NICER_COLORS.put(MapColor.WOOL, 0xFFFFFF);
             NICER_COLORS.put(MapColor.FIRE, 0xFF0000);
             NICER_COLORS.put(MapColor.ICE, 0xA0A0FF);

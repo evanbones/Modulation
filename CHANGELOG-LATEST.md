@@ -1,3 +1,3 @@
-### Changed
+### Fixed
 
-- Shift-clicking hotbar items in the creative survival inventory no longer deletes them.
+- Nicer Map Colors no longer makes sand almost white.
