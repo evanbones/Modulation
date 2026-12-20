@@ -29,6 +29,8 @@ import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import java.util.OptionalDouble;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 //? if >=26.3 {
 /^import com.mojang.blaze3d.GpuFormat;
 import com.mojang.blaze3d.PrimitiveTopology;
@@ -70,8 +72,75 @@ public final class DistanceFog {
     private static final String CLOUDS_SAMPLER = "ModulationCloudsSampler";
     private static final String CLOUDS_DEPTH_SAMPLER = "ModulationCloudsDepthSampler";
     private static final ResourceLocation TERRAIN_SHADER = id("core/terrain");
+    private static final Pattern SODIUM_FOG_CALL = Pattern.compile("(?<!vec4[ \\t]{1,8})(?<![\\w.])_linearFog\\s*\\(");
+    private static final Pattern FUNCTION_HEADER = Pattern.compile("^\\w[\\w \\t]*[ \\t]\\w+[ \\t]*\\(", Pattern.MULTILINE);
     //? if >=26.2 {
-    /^private static final ResourceLocation SODIUM_TERRAIN_SHADER = id("core/sodium_terrain");
+    /^private static final String SODIUM_FOG_DEFINES = "#define MODULATION_REVERSED_Z\n";
+    ^///?} else {
+    private static final String SODIUM_FOG_DEFINES = "#define MODULATION_FOG_TOGGLE\n";
+    //?}
+    private static final String SODIUM_FOG_OVERRIDE = SODIUM_FOG_DEFINES + """
+            uniform sampler2D ModulationSkySampler;
+            uniform sampler2D ModulationCloudsSampler;
+            uniform sampler2D ModulationCloudsDepthSampler;
+            #ifdef MODULATION_FOG_TOGGLE
+            uniform int ModulationDistanceFog;
+            #endif
+
+            float modulation_fogValue(float vertexDistance, float fogStart, float fogEnd) {
+                if (vertexDistance <= fogStart) {
+                    return 0.0;
+                } else if (vertexDistance >= fogEnd) {
+                    return 1.0;
+                }
+
+                return (vertexDistance - fogStart) / (fogEnd - fogStart);
+            }
+
+            vec3 modulation_backgroundColor(ivec2 pixelCoords) {
+                vec3 skyColor = texelFetch(ModulationSkySampler, pixelCoords, 0).rgb;
+                vec4 cloudColor = texelFetch(ModulationCloudsSampler, pixelCoords, 0);
+                float cloudDepth = texelFetch(ModulationCloudsDepthSampler, pixelCoords, 0).r;
+            #ifdef MODULATION_REVERSED_Z
+                float cloudsBehind = step(cloudDepth, gl_FragCoord.z);
+            #else
+                float cloudsBehind = step(gl_FragCoord.z, cloudDepth);
+            #endif
+                return mix(skyColor, cloudColor.rgb / (cloudColor.a > 0.0 ? cloudColor.a : 1.0), cloudColor.a * cloudsBehind);
+            }
+
+            vec4 modulation_distanceFog(vec4 color, vec2 fragDistance, vec4 fogColor, vec2 environmentFog, vec2 renderFog, float fade) {
+            #ifdef MODULATION_FOG_TOGGLE
+                if (ModulationDistanceFog != 1) {
+                    return _linearFog(color, fragDistance, fogColor, environmentFog, renderFog, fade);
+                }
+            #endif
+                float environmentalValue = modulation_fogValue(fragDistance.y, environmentFog.x, environmentFog.y);
+                float renderDistanceValue = modulation_fogValue(fragDistance.x, renderFog.x, renderFog.y);
+                float fogValue = max(environmentalValue, renderDistanceValue);
+                float backgroundFogValue = max(smoothstep(0.9, 1.0, environmentalValue), renderDistanceValue);
+
+                if (backgroundFogValue > 0.0 || fade < 1.0) {
+                    vec3 backgroundColor = modulation_backgroundColor(ivec2(gl_FragCoord.xy));
+            #ifdef OIT_ACCUMULATE
+                    backgroundColor *= color.a;
+            #endif
+                    vec3 targetColor = mix(fogColor.rgb, backgroundColor, backgroundFogValue);
+                    vec3 foggedColor = mix(color.rgb, targetColor, fogValue);
+                    return vec4(mix(backgroundColor, foggedColor, fade), color.a);
+                }
+
+                return vec4(mix(color.rgb, fogColor.rgb, fogValue), color.a);
+            }
+
+            #if !defined(MODULATION_FOG_TOGGLE) || defined(USE_FOG)
+            #define _linearFog modulation_distanceFog
+            #endif
+
+            """;
+    //? if >=26.2 {
+    /^public static final ResourceLocation SODIUM_FRAGMENT_SHADER = ResourceLocation.fromNamespaceAndPath("sodium", "blocks/block_layer_opaque");
+    private static final ResourceLocation SODIUM_TERRAIN_SHADER = id("core/sodium_terrain");
     private static final Map<RenderPipeline, RenderPipeline> SODIUM_PIPELINES = new IdentityHashMap<>();
     private static boolean sodiumVariantBound;
     ^///?}
@@ -345,8 +414,44 @@ public final class DistanceFog {
     }
     //?}
 
+    public static @Nullable String patchSodiumFragment(@Nullable String source) {
+        if (source == null) {
+            return null;
+        }
+
+        Matcher call = SODIUM_FOG_CALL.matcher(source);
+        if (!call.find()) {
+            return null;
+        }
+
+        int insertAt = -1;
+        Matcher header = FUNCTION_HEADER.matcher(source);
+        while (header.find() && header.start() < call.start()) {
+            insertAt = header.start();
+        }
+        if (insertAt < 0) {
+            return null;
+        }
+
+        return source.substring(0, insertAt) + SODIUM_FOG_OVERRIDE + source.substring(insertAt);
+    }
+
+    //? if >=26.3 {
+    /^private static boolean compiles(RenderPipeline pipeline) {
+        return RenderSystem.getCompiledPipelineNullable(pipeline) != null;
+    }
+    ^///?} else if >=26.2 {
+    /^private static boolean compiles(RenderPipeline pipeline) {
+        return RenderSystem.getDevice().precompilePipeline(pipeline).isValid();
+    }
+    ^///?}
+
     //? if >=26.2 {
-    /^public static RenderPipeline.Builder sodiumVariant(RenderPipeline.Builder builder, String path) {
+    /^public static boolean isSodiumTerrainShader(ResourceLocation id) {
+        return SODIUM_TERRAIN_SHADER.equals(id);
+    }
+
+    public static RenderPipeline.Builder sodiumVariant(RenderPipeline.Builder builder, String path) {
         return builder.withLocation(id("sodium/" + path + "_distance_fog"))
                 .withFragmentShader(SODIUM_TERRAIN_SHADER)
                 .withBindGroupLayout(BACKGROUND_SAMPLERS);
@@ -358,6 +463,11 @@ public final class DistanceFog {
 
     public static RenderPipeline sodiumPipeline(RenderPipeline pipeline) {
         RenderPipeline variant = hasBackground() ? SODIUM_PIPELINES.get(pipeline) : null;
+        if (variant != null && !compiles(variant)) {
+            Constants.LOG.warn("Sodium distance fog pipeline {} failed to compile, falling back to Sodium's own fog", variant.getLocation());
+            SODIUM_PIPELINES.remove(pipeline);
+            variant = null;
+        }
         sodiumVariantBound = variant != null;
         return variant != null ? variant : pipeline;
     }

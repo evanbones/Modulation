@@ -73,6 +73,7 @@
     "minecraft.fog.client.CloudRendererMixin",
     "minecraft.fog.client.LevelRendererMixin",
     "minecraft.fog.client.SkyRendererMixin",
+    "minecraft.fog.client.SodiumTerrainShaderSourceMixin",
     "minecraft.foliage.client.CherryParticleMixin",
     "minecraft.foliage.client.CherryProviderMixin",
     "minecraft.foliage.client.ParticleAccessor",

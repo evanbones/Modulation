@@ -55,6 +55,7 @@ public final class ImprovedFog {
 
     private static final Pattern VERSION_LINE = Pattern.compile("^\\s*#version[^\\r\\n]*", Pattern.MULTILINE);
     private static final Pattern MAIN_FUNCTION = Pattern.compile("^[ \\t]*void\\s+main\\s*\\(", Pattern.MULTILINE);
+    private static final String FOG_PROTOTYPE = "vec4 modulation_improved_fog(vec4 inColor, float vertexDistance, float fogStart, float fogEnd, vec4 fogColor);\n";
 
     private static final Set<String> PATCHED_PROGRAMS = ConcurrentHashMap.newKeySet();
 
@@ -106,28 +107,28 @@ public final class ImprovedFog {
         return PATCHED_PROGRAMS.contains(program);
     }
 
-    public static String patchFogCall(String source, Pattern fogCall, String replacement, String prelude) {
+    public static String patchFogCall(String source, Pattern fogCall, String replacement) {
         Matcher call = fogCall.matcher(source);
         if (!call.find()) {
             return null;
         }
 
         String replaced = call.replaceAll(replacement);
-        return withImprovedFog(replaced, replaced.length(), prelude);
+        return withImprovedFog(replaced, FOG_PROTOTYPE, replaced.length(), "", "");
     }
 
-    public static String patchBeforeMain(String source, String prelude) {
+    public static String patchBeforeMain(String source, String beforeFog, String afterFog) {
         Matcher main = MAIN_FUNCTION.matcher(source);
         if (!main.find()) {
             return null;
         }
 
-        return withImprovedFog(source, main.start(), prelude);
+        return withImprovedFog(source, "", main.start(), beforeFog, afterFog);
     }
 
-    private static String withImprovedFog(String source, int preludeIndex, String prelude) {
+    private static String withImprovedFog(String source, String declarations, int fogIndex, String beforeFog, String afterFog) {
         Matcher versionLine = VERSION_LINE.matcher(source);
-        if (!versionLine.find() || preludeIndex < versionLine.end()) {
+        if (!versionLine.find() || fogIndex < versionLine.end()) {
             return null;
         }
 
@@ -139,10 +140,12 @@ public final class ImprovedFog {
 
         return source.substring(0, versionLine.end())
                 + "\n" + uniforms
-                + source.substring(versionLine.end(), preludeIndex)
-                + "\n" + prelude
-                + "\n" + source.substring(preludeIndex)
-                + "\n" + body;
+                + "\n" + declarations
+                + source.substring(versionLine.end(), fogIndex)
+                + "\n" + beforeFog
+                + "\n" + body
+                + "\n" + afterFog
+                + "\n" + source.substring(fogIndex);
     }
 
     public static void captureBackground(LevelRenderer levelRenderer, Camera camera, Matrix4f frustumMatrix, Matrix4f projectionMatrix, float partialTick) {

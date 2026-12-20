@@ -27,11 +27,14 @@ public abstract class SodiumShaderLoaderMixin {
     private static final ResourceLocation modulation$CHUNK_FRAGMENT = ResourceLocation.fromNamespaceAndPath("sodium", "blocks/block_layer_opaque.fsh");
 
     @Unique
-    private static final String modulation$FOG_OVERRIDE = """
+    private static final String modulation$SODIUM_FOG = """
             vec4 linear_fog(vec4 inColor, float vertexDistance, float fogStart, float fogEnd, vec4 fogColor) {
                 return _linearFog(inColor, vertexDistance, fogColor, fogStart, fogEnd);
             }
+            """;
 
+    @Unique
+    private static final String modulation$FOG_OVERRIDE = """
             vec4 modulation_linear_fog(vec4 inColor, float vertexDistance, vec4 fogColor, float fogStart, float fogEnd) {
                 return modulation_improved_fog(inColor, vertexDistance, fogStart, fogEnd, fogColor);
             }
@@ -55,7 +58,7 @@ public abstract class SodiumShaderLoaderMixin {
             return source;
         }
 
-        String patched = source.contains("_linearFog(") ? ImprovedFog.patchBeforeMain(source, modulation$FOG_OVERRIDE) : null;
+        String patched = source.contains("_linearFog(") ? ImprovedFog.patchBeforeMain(source, modulation$SODIUM_FOG, modulation$FOG_OVERRIDE) : null;
         if (patched == null) {
             Constants.LOG.warn("Sodium chunk shader has no recognisable fog call, improved fog will not apply to it");
             return source;

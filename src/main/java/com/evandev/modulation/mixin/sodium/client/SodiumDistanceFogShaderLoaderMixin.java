@@ -19,10 +19,6 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
-
 @IfModLoaded("sodium")
 @Mixin(value = ShaderLoader.class, remap = false)
 public abstract class SodiumDistanceFogShaderLoaderMixin {
@@ -31,10 +27,7 @@ public abstract class SodiumDistanceFogShaderLoaderMixin {
     private static final ResourceLocation modulation$CHUNK_FRAGMENT = ResourceLocation.fromNamespaceAndPath("sodium", "blocks/block_layer_opaque.fsh");
 
     @Unique
-    private static final String modulation$REPLACEMENT = "/assets/modulation/shaders/sodium/block_layer_opaque.fsh";
-
-    @Unique
-    private static boolean modulation$replacementFailed;
+    private static boolean modulation$patchFailed;
 
     @Shadow
     public static String getShaderSource(ResourceLocation name) {
@@ -42,34 +35,31 @@ public abstract class SodiumDistanceFogShaderLoaderMixin {
     }
 
     @ModifyReturnValue(method = "getShaderSource", at = @At("RETURN"))
-    private static String modulation$replaceChunkFragment(String source, ResourceLocation name) {
-        if (modulation$replacementFailed || !modulation$CHUNK_FRAGMENT.equals(name)) {
+    private static String modulation$patchChunkFog(String source, ResourceLocation name) {
+        if (modulation$patchFailed || !modulation$CHUNK_FRAGMENT.equals(name)) {
             return source;
         }
 
-        try (InputStream in = DistanceFog.class.getResourceAsStream(modulation$REPLACEMENT)) {
-            if (in == null) {
-                Constants.LOG.warn("Missing Sodium distance fog shader, distance fog will not apply to Sodium terrain");
-                return source;
-            }
-            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
-        } catch (IOException exception) {
-            Constants.LOG.warn("Failed to read Sodium distance fog shader", exception);
+        String patched = DistanceFog.patchSodiumFragment(source);
+        if (patched == null) {
+            Constants.LOG.warn("Sodium chunk shader has no recognisable fog call, distance fog will not apply to it");
             return source;
         }
+
+        return patched;
     }
 
     @WrapOperation(method = "loadShader", at = @At(value = "NEW", target = "net/caffeinemc/mods/sodium/client/gl/shader/GlShader"))
     private static GlShader modulation$fallBackToSodiumChunkShader(ShaderType type, ResourceLocation name, ShaderParser.ParsedShader parsedShader, Operation<GlShader> original, @Local(argsOnly = true) ShaderConstants constants) {
-        if (modulation$replacementFailed || !modulation$CHUNK_FRAGMENT.equals(name)) {
+        if (modulation$patchFailed || !modulation$CHUNK_FRAGMENT.equals(name)) {
             return original.call(type, name, parsedShader);
         }
 
         try {
             return original.call(type, name, parsedShader);
         } catch (RuntimeException exception) {
-            Constants.LOG.warn("Sodium distance fog shader failed to compile, falling back to the original", exception);
-            modulation$replacementFailed = true;
+            Constants.LOG.warn("Patched Sodium chunk shader failed to compile, falling back to the original", exception);
+            modulation$patchFailed = true;
             return original.call(type, name, ShaderParser.parseShader(getShaderSource(name), constants));
         }
     }

@@ -62,7 +62,7 @@ public abstract class ShaderInstanceFogMixin {
         }
 
         byte[] source = shaderData.readAllBytes();
-        String patched = ImprovedFog.patchFogCall(new String(source, StandardCharsets.UTF_8), modulation$FOG_CALL, "modulation_improved_fog($1, vertexDistance, FogStart, FogEnd, FogColor)", "");
+        String patched = ImprovedFog.patchFogCall(new String(source, StandardCharsets.UTF_8), modulation$FOG_CALL, "modulation_improved_fog($1, vertexDistance, FogStart, FogEnd, FogColor)");
         if (patched == null) {
             Constants.LOG.warn("Terrain shader {} has no recognisable fog call, improved fog will not apply to it", name);
             return original.call(type, name, new ByteArrayInputStream(source), sourceName, preprocessor);

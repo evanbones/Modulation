@@ -1,3 +1,3 @@
 ### Fixed
 
-- Nicer Map Colors no longer makes sand almost white.
+- Fixed errors with Sodium on 26.x.
