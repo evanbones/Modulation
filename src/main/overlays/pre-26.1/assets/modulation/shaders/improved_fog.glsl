@@ -22,16 +22,17 @@ vec4 modulation_improved_fog(vec4 inColor, float vertexDistance, float fogStart,
     }
 
     float environmentalValue = modulation_fog_value(vertexDistance, fogStart, fogEnd);
-    if (environmentalValue <= 0.0) {
+    float renderDistanceValue = modulation_fog_value(vertexDistance, ModulationRenderFog.x, ModulationRenderFog.y);
+    float fogValue = max(environmentalValue, renderDistanceValue);
+    if (fogValue <= 0.0) {
         return inColor;
     }
 
-    float renderDistanceValue = modulation_fog_value(vertexDistance, ModulationRenderFog.x, ModulationRenderFog.y);
     float backgroundValue = max(smoothstep(0.9, 1.0, environmentalValue), renderDistanceValue);
     vec3 targetColor = fogColor.rgb;
     if (backgroundValue > 0.0) {
         targetColor = mix(fogColor.rgb, modulation_background_color(ivec2(gl_FragCoord.xy)), backgroundValue);
     }
 
-    return vec4(mix(inColor.rgb, targetColor, environmentalValue * fogColor.a), inColor.a);
+    return vec4(mix(inColor.rgb, targetColor, fogValue * fogColor.a), inColor.a);
 }

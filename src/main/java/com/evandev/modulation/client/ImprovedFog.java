@@ -3,6 +3,7 @@ package com.evandev.modulation.client;
 //? if <26.1 {
 import com.evandev.modulation.Constants;
 import com.evandev.modulation.mixin.minecraft.accessor.FogRendererAccessor;
+import com.evandev.modulation.mixin.minecraft.accessor.GameRendererInvoker;
 import com.evandev.modulation.modules.vanilla.VanillaBugfixesModule;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
@@ -78,6 +79,11 @@ public final class ImprovedFog {
     private static boolean compositeFailed;
     private static float renderFogStart;
     private static float renderFogEnd;
+    private static boolean vanillaCompiled;
+    private static boolean vanillaPatched;
+    private static boolean sodiumCompiled;
+    private static boolean sodiumPatched;
+    private static boolean reloadQueued;
 
     public static boolean enabled() {
         return VanillaBugfixesModule.IMPROVED_FOG.on();
@@ -97,6 +103,40 @@ public final class ImprovedFog {
 
     public static float renderFogEnd() {
         return renderFogEnd;
+    }
+
+    public static boolean patchVanillaShaders() {
+        vanillaCompiled = true;
+        vanillaPatched = enabled();
+        return vanillaPatched;
+    }
+
+    public static boolean patchSodiumShaders() {
+        sodiumCompiled = true;
+        sodiumPatched = enabled();
+        return sodiumPatched;
+    }
+
+    private static void syncShaders(Minecraft minecraft) {
+        boolean enabled = enabled();
+        boolean vanilla = vanillaCompiled && vanillaPatched != enabled;
+        boolean sodium = sodiumCompiled && sodiumPatched != enabled;
+        if (reloadQueued || !vanilla && !sodium) {
+            return;
+        }
+
+        reloadQueued = true;
+        minecraft.tell(() -> {
+            reloadQueued = false;
+            if (vanilla) {
+                ((GameRendererInvoker) minecraft.gameRenderer).modulation$reloadShaders(minecraft.getResourceManager());
+                vanillaPatched = enabled;
+            }
+            if (sodium) {
+                minecraft.levelRenderer.allChanged();
+                sodiumPatched = enabled;
+            }
+        });
     }
 
     public static void markPatched(String program) {
@@ -151,12 +191,13 @@ public final class ImprovedFog {
     public static void captureBackground(LevelRenderer levelRenderer, Camera camera, Matrix4f frustumMatrix, Matrix4f projectionMatrix, float partialTick) {
         active = false;
         restoreMainTargets();
+        Minecraft minecraft = Minecraft.getInstance();
+        syncShaders(minecraft);
         if (!enabled()) {
             release();
             return;
         }
 
-        Minecraft minecraft = Minecraft.getInstance();
         sceneFramebuffer = GlStateManager.getBoundFramebuffer();
         int width = GlStateManager.Viewport.width();
         int height = GlStateManager.Viewport.height();
@@ -366,8 +407,24 @@ public final class ImprovedFog {
             end = DEFAULT_OCCLUSION_END;
         }
 
+        RenderSystem.disableCull();
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        RenderSystem.setShaderColor(FogRendererAccessor.modulation$getFogRed(), FogRendererAccessor.modulation$getFogGreen(), FogRendererAccessor.modulation$getFogBlue(), 1.0F);
+
+        BufferBuilder cap = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        for (int segment = 0; segment < OCCLUDER_SEGMENTS; segment++) {
+            float left = segment * Mth.TWO_PI / OCCLUDER_SEGMENTS;
+            float right = (segment + 1) * Mth.TWO_PI / OCCLUDER_SEGMENTS;
+            occluderVertex(cap, frustumMatrix, end, left, 1.0F);
+            occluderVertex(cap, frustumMatrix, end, right, 1.0F);
+            occluderVertex(cap, frustumMatrix, -90.0F, right, 1.0F);
+            occluderVertex(cap, frustumMatrix, -90.0F, left, 1.0F);
+        }
+        RenderSystem.disableBlend();
+        BufferUploader.drawWithShader(cap.buildOrThrow());
+
         BufferBuilder builder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-        for (int band = 0; band <= OCCLUDER_BANDS; band++) {
+        for (int band = 0; band < OCCLUDER_BANDS; band++) {
             float upperAngle = bandAngle(band, start, end);
             float lowerAngle = bandAngle(band + 1, start, end);
             float upperAlpha = bandAlpha(band);
@@ -385,18 +442,12 @@ public final class ImprovedFog {
 
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
-        RenderSystem.disableCull();
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
-        RenderSystem.setShaderColor(FogRendererAccessor.modulation$getFogRed(), FogRendererAccessor.modulation$getFogGreen(), FogRendererAccessor.modulation$getFogBlue(), 1.0F);
         BufferUploader.drawWithShader(builder.buildOrThrow());
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.enableCull();
     }
 
     private static float bandAngle(int band, float start, float end) {
-        if (band > OCCLUDER_BANDS) {
-            return -90.0F;
-        }
         return Mth.lerp((float) band / OCCLUDER_BANDS, start, end);
     }
 

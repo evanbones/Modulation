@@ -128,6 +128,7 @@
     "minecraft.accessor.CreativeModeInventoryScreenAccessor",
     "minecraft.accessor.DeathScreenAccessor",
     "minecraft.accessor.FogRendererAccessor",
+    "minecraft.accessor.GameRendererInvoker",
     "minecraft.accessor.MinecraftAccessor",
     "minecraft.bugfix.client.BreakingItemParticleMixin",
     "minecraft.bugfix.client.GhastRendererMixin",

@@ -54,7 +54,7 @@ public abstract class SodiumShaderLoaderMixin {
 
     @ModifyReturnValue(method = "getShaderSource", at = @At("RETURN"))
     private static String modulation$patchChunkFog(String source, ResourceLocation name) {
-        if (modulation$patchFailed || !modulation$CHUNK_FRAGMENT.equals(name)) {
+        if (modulation$patchFailed || !modulation$CHUNK_FRAGMENT.equals(name) || !ImprovedFog.patchSodiumShaders()) {
             return source;
         }
 

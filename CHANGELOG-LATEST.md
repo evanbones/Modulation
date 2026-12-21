@@ -1,3 +1,4 @@
-### Fixed
+### Changed
 
-- Fixed errors with Sodium on 26.x.
+- Performance improvements to Improved Fog.
+- Tweaked fog fading distance to match 26.4.

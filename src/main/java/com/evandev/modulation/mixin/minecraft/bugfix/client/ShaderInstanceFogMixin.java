@@ -57,7 +57,7 @@ public abstract class ShaderInstanceFogMixin {
             )
     )
     private static Program modulation$patchTerrainFog(Program.Type type, String name, InputStream shaderData, String sourceName, GlslPreprocessor preprocessor, Operation<Program> original) throws IOException {
-        if (type != Program.Type.FRAGMENT || !modulation$TERRAIN_PROGRAMS.contains(modulation$stripNamespace(name))) {
+        if (type != Program.Type.FRAGMENT || !modulation$TERRAIN_PROGRAMS.contains(modulation$stripNamespace(name)) || !ImprovedFog.patchVanillaShaders()) {
             return original.call(type, name, shaderData, sourceName, preprocessor);
         }
 
