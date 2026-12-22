@@ -30,7 +30,7 @@ public abstract class SodiumTerrainShaderSourceMixin {
         if (source != null || type != ShaderType.FRAGMENT || !DistanceFog.isSodiumTerrainShader(id)) {
             return source;
         }
-        return DistanceFog.patchSodiumFragment(this.getShader(DistanceFog.SODIUM_FRAGMENT_SHADER, type));
+        return DistanceFog.sodiumTerrainFragment(this.getShader(DistanceFog.SODIUM_FRAGMENT_SHADER, type));
     }
     ^///?} else {
     @Shadow
@@ -41,7 +41,7 @@ public abstract class SodiumTerrainShaderSourceMixin {
         if (source != null || type != ShaderType.FRAGMENT || !DistanceFog.isSodiumTerrainShader(id)) {
             return source;
         }
-        return DistanceFog.patchSodiumFragment(this.getShaderSource(DistanceFog.SODIUM_FRAGMENT_SHADER, type));
+        return DistanceFog.sodiumTerrainFragment(this.getShaderSource(DistanceFog.SODIUM_FRAGMENT_SHADER, type));
     }
     //?}
 }

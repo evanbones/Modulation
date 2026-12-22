@@ -143,6 +143,17 @@ public final class DistanceFog {
     private static final ResourceLocation SODIUM_TERRAIN_SHADER = id("core/sodium_terrain");
     private static final Map<RenderPipeline, RenderPipeline> SODIUM_PIPELINES = new IdentityHashMap<>();
     private static boolean sodiumVariantBound;
+    private static boolean sodiumPatchFailed;
+    private static final String SODIUM_PLACEHOLDER_FRAGMENT = """
+            #version 330
+            #extension GL_ARB_separate_shader_objects : require
+
+            layout(location = 0) out vec4 fragColor;
+
+            void main() {
+                fragColor = vec4(0.0);
+            }
+            """;
     ^///?}
     //? if >=26.3 {
     /^private static final float TRANSLUCENT_ALPHA_CUTOUT = 0.1F;
@@ -451,6 +462,12 @@ public final class DistanceFog {
         return SODIUM_TERRAIN_SHADER.equals(id);
     }
 
+    public static String sodiumTerrainFragment(@Nullable String sodiumSource) {
+        String patched = patchSodiumFragment(sodiumSource);
+        sodiumPatchFailed = patched == null;
+        return patched != null ? patched : SODIUM_PLACEHOLDER_FRAGMENT;
+    }
+
     public static RenderPipeline.Builder sodiumVariant(RenderPipeline.Builder builder, String path) {
         return builder.withLocation(id("sodium/" + path + "_distance_fog"))
                 .withFragmentShader(SODIUM_TERRAIN_SHADER)
@@ -465,6 +482,10 @@ public final class DistanceFog {
         RenderPipeline variant = hasBackground() ? SODIUM_PIPELINES.get(pipeline) : null;
         if (variant != null && !compiles(variant)) {
             Constants.LOG.warn("Sodium distance fog pipeline {} failed to compile, falling back to Sodium's own fog", variant.getLocation());
+            SODIUM_PIPELINES.remove(pipeline);
+            variant = null;
+        } else if (variant != null && sodiumPatchFailed) {
+            Constants.LOG.warn("Sodium's terrain shader has no recognisable fog call, likely changed by another mod! Falling back to Sodium's own fog for {}", variant.getLocation());
             SODIUM_PIPELINES.remove(pipeline);
             variant = null;
         }

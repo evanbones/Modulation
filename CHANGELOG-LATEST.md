@@ -1,4 +1,3 @@
-### Changed
+### Fixed
 
-- Performance improvements to Improved Fog.
-- Tweaked fog fading distance to match 26.4.
+- Fixed fog turning pink with Stop Unloading My Resourcepacks and Chunks Fade In.
