@@ -1,6 +1,7 @@
 package com.evandev.modulation.mixin.minecraft.gui.client;
 
 import com.evandev.modulation.Constants;
+import com.evandev.modulation.client.ClearButtonHolder;
 import com.evandev.modulation.mixin.minecraft.accessor.AbstractContainerScreenAccessor;
 import com.evandev.modulation.modules.vanilla.VanillaGuiModule;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -30,7 +31,7 @@ import net.minecraft.world.inventory.Slot;
 //?}
 
 @Mixin(InventoryScreen.class)
-public abstract class InventoryScreenMixin extends Screen {
+public abstract class InventoryScreenMixin extends Screen implements ClearButtonHolder {
     @Unique
     private static final WidgetSprites modulation$CLEAR_BUTTON_SPRITES = new WidgetSprites(
             ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "clear_button"),
@@ -54,6 +55,7 @@ public abstract class InventoryScreenMixin extends Screen {
         return original.call(instance);
     }
 
+    //? if <26.4 {
     @WrapOperation(
             method = "init",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;hasInfiniteMaterials()Z"))
@@ -62,13 +64,23 @@ public abstract class InventoryScreenMixin extends Screen {
             return false;
         return original.call(instance);
     }
+    //?}
 
+    //? if >=26.4 {
+    /^@Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphics;)V", at = @At("TAIL"))
+    private void modulation$renderClearButtonTooltip(GuiGraphics guiGraphics, CallbackInfo ci) {
+        if (this.modulation$deletionButtonActive() && this.modulation$clearButton != null && this.modulation$clearButton.isHovered()) {
+            guiGraphics.setTooltipForNextFrame(Component.translatable("inventory.binSlot"), guiGraphics.mouseX(), guiGraphics.mouseY());
+        }
+    }
+    ^///?} else {
     @Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphics;IIF)V", at = @At("TAIL"))
     private void modulation$renderClearButtonTooltip(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
         if (this.modulation$deletionButtonActive() && this.modulation$clearButton != null && this.modulation$clearButton.isHovered()) {
             guiGraphics.setTooltipForNextFrame(Component.translatable("inventory.binSlot"), mouseX, mouseY);
         }
     }
+    //?}
     *///?} else {
     @WrapOperation(
             method = "containerTick",
@@ -119,8 +131,15 @@ public abstract class InventoryScreenMixin extends Screen {
         //?}
     }
 
+    //? if <26.4 {
     @Inject(method = "init", at = @At("TAIL"))
-    private void modulation$addClearButton(CallbackInfo ci) {
+    private void modulation$onInit(CallbackInfo ci) {
+        this.modulation$addClearButton();
+    }
+    //?}
+
+    @Override
+    public void modulation$addClearButton() {
         if (!this.modulation$deletionButtonActive()) return;
         Minecraft mc = Minecraft.getInstance();
 
@@ -153,7 +172,9 @@ public abstract class InventoryScreenMixin extends Screen {
                 Component.translatable("inventory.binSlot")
         ) {
             @Override
-            //? if >=26.1 {
+            //? if >=26.4 {
+            /*public void extractContents(GuiGraphics guiGraphics) {
+            *///?} else if >=26.1 {
             /*public void extractContents(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
             *///?} else {
             public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {

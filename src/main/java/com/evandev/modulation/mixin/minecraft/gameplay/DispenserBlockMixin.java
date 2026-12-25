@@ -1,5 +1,49 @@
 package com.evandev.modulation.mixin.minecraft.gameplay;
 
+//? if >=26.4 {
+/*import com.evandev.modulation.blocks.ConcretePowderDispenseBehavior;
+import com.evandev.modulation.modules.vanilla.VanillaGameplayModule;
+import com.evandev.modulation.registry.ModTags;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import com.llamalad7.mixinextras.sugar.Local;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.dispenser.DispenseBehavior;
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.DispenserBlock;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@Mixin(DispenserBlock.class)
+public class DispenserBlockMixin {
+
+    @ModifyReturnValue(method = "getDispenseMethods", at = @At("RETURN"))
+    private List<DispenseBehavior> modulation$dispenseWaterBottleOnConcrete(List<DispenseBehavior> original, @Local(argsOnly = true) ItemStack item) {
+        if (!item.is(Items.POTION) || !VanillaGameplayModule.WATER_BOTTLES_ON_CONCRETE.on()) {
+            return original;
+        }
+        List<DispenseBehavior> behaviors = new ArrayList<>(original);
+        behaviors.addFirst(ConcretePowderDispenseBehavior.INSTANCE);
+        return behaviors;
+    }
+
+    @ModifyReturnValue(method = "getDispenseMethods", at = @At("RETURN"))
+    private List<DispenseBehavior> modulation$dispenseRespawnAnchorFuel(List<DispenseBehavior> original, @Local(argsOnly = true) ServerLevel level, @Local(argsOnly = true) ItemStack item) {
+        Holder<List<DispenseBehavior>> behaviors = item.get(DataComponents.DISPENSE_BEHAVIOR);
+        if (behaviors == null || original != behaviors.value() || !behaviors.is(DispenseBehaviorIds.DEFAULT) || !item.is(ModTags.RESPAWN_ANCHOR_FUEL)) {
+            return original;
+        }
+        return level.registryAccess().lookupOrThrow(Registries.DISPENSE_BEHAVIOR).get(DispenseBehaviorIds.GLOWSTONE).map(Holder::value).orElse(original);
+    }
+}
+*///?} else {
 import com.evandev.modulation.mixin.minecraft.accessor.ConcretePowderBlockAccessor;
 import com.evandev.modulation.modules.vanilla.VanillaGameplayModule;
 import com.evandev.modulation.registry.ModTags;
@@ -86,3 +130,4 @@ public class DispenserBlockMixin {
         return original;
     }
 }
+//?}

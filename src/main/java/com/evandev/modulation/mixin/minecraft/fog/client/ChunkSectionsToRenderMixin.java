@@ -1,6 +1,6 @@
 package com.evandev.modulation.mixin.minecraft.fog.client;
 
-//? if >=26.1 {
+//? if >=26.1 && <26.4 {
 /*import com.evandev.modulation.client.DistanceFog;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;

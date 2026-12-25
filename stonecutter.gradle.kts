@@ -1,6 +1,6 @@
 plugins {
     id("dev.kikugie.stonecutter")
-    id("net.fabricmc.fabric-loom") version "1.18.2" apply false
+    id("net.fabricmc.fabric-loom") version "1.20.2" apply false
     id("net.neoforged.moddev") version "2.0.147" apply false
     id("me.modmuss50.mod-publish-plugin") version "2.2.1" apply false
     id("org.moddedmc.wiki.toolkit") version "0.4.1"
@@ -52,6 +52,15 @@ stonecutter parameters {
                 val simple = cls.substringAfterLast('.')
                 val newPkg = if (cls.startsWith("geometry.")) "net.minecraft.client.resources.model" else pkg
                 replace("import $pkg.$simple;", "import $newPkg.$cls;")
+            }
+        }
+        string(eval(node.metadata.version, ">=26.4")) {
+            replace("import net.minecraft.client.renderer.RenderPipelines;", "import net.minecraft.client.gui.GuiPipeline;")
+            replace("RenderPipelines.GUI_TEXTURED", "GuiPipeline.TEXTURED")
+            replace("PathType.TRAPDOOR", "PathType.DROP_DOWN")
+            replace("Fluids.WATER.getSource(false)", "Fluids.WATER.getSource()")
+            for (sound in listOf("CHAIN", "BAMBOO_WOOD")) {
+                replace("SoundEvents.${sound}_PLACE", "SoundEvents.$sound.placeSound().orElseThrow().value()")
             }
         }
         string(eval(node.metadata.version, ">=26.3")) {

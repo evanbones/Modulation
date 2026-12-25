@@ -1,5 +1,38 @@
 package com.evandev.modulation.mixin.minecraft.visual.client;
 
+//? if >=26.4 {
+/*import com.evandev.modulation.modules.vanilla.VanillaVisualModule;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
+import net.minecraft.client.renderer.blockentity.AbstractSignRenderer;
+import net.minecraft.util.CommonColors;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.level.block.ColorCollection;
+import net.minecraft.world.level.block.entity.SignText;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+
+@Mixin(AbstractSignRenderer.class)
+public class SignRendererMixin {
+
+    @WrapOperation(
+            method = "submitSignText",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/ColorCollection;pick(Lnet/minecraft/world/item/DyeColor;)Ljava/lang/Object;")
+    )
+    private Object modulation$modifySignTextColor(ColorCollection<Integer> colors, DyeColor color, Operation<Object> original, @Local(argsOnly = true) SignText text) {
+        if (!VanillaVisualModule.LEGIBLE_SIGNS.on() || text.hasGlowingText()) {
+            return original.call(colors, color);
+        }
+        return switch (color) {
+            case BLACK -> 0xFF000000;
+            case GRAY -> 0xFF333333;
+            case BROWN -> AbstractSignRenderer.BRIGHT_TEXT_COLORS.pick(color);
+            default -> CommonColors.TEXTURE_TINT_COLORS.pick(color);
+        };
+    }
+}
+*///?} else {
 import com.evandev.modulation.modules.vanilla.VanillaVisualModule;
 //? if >=26.1 {
 /*import net.minecraft.client.renderer.blockentity.AbstractSignRenderer;
@@ -41,3 +74,4 @@ public class SignRendererMixin {
         }
     }
 }
+//?}

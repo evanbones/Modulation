@@ -1,6 +1,6 @@
 package com.evandev.modulation.client;
 
-//? if >=26.1 {
+//? if >=26.1 && <26.4 {
 /*import com.evandev.modulation.Constants;
 import com.evandev.modulation.mixin.minecraft.accessor.RenderPipelinesAccessor;
 import com.evandev.modulation.modules.vanilla.VanillaBugfixesModule;

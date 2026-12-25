@@ -10,12 +10,16 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
+//? if >=26.4 {
+/*import net.minecraft.world.level.block.sounds.BlockSoundSet;
+*///?} else {
+import net.minecraft.world.level.block.SoundType;
+//?}
 
 @Mixin(Entity.class)
 public abstract class EntityLeafDragMixin implements EntityLeafDrag {
@@ -49,6 +53,18 @@ public abstract class EntityLeafDragMixin implements EntityLeafDrag {
 
     @Unique
     private int modulation$lastLeafDragTick = Integer.MIN_VALUE;
+
+    @Unique
+    private static void modulation$playLeafSound(Level level, BlockPos pos, BlockState state, boolean crash, float volume, float pitch) {
+        //? if >=26.4 {
+        /*BlockSoundSet sounds = state.getSounds(level);
+        (crash ? sounds.breakSound() : sounds.stepSound()).ifPresent(sound ->
+                level.playSound(null, pos, sound.value(), SoundSource.BLOCKS, volume, sounds.pitch() * pitch));
+        *///?} else {
+        SoundType sounds = state.getSoundType();
+        level.playSound(null, pos, crash ? sounds.getBreakSound() : sounds.getStepSound(), SoundSource.BLOCKS, volume, sounds.getPitch() * pitch);
+        //?}
+    }
 
     @Override
     public void modulation$applyLeafDrag(BlockState state, Level level, BlockPos pos) {
@@ -91,15 +107,14 @@ public abstract class EntityLeafDragMixin implements EntityLeafDrag {
 
         if (level instanceof ServerLevel serverLevel && speed > MODULATION$MIN_EFFECT_SPEED) {
             if (PassableFoliageModule.ENABLE_LEAF_SOUNDS.on()) {
-                SoundType sound = state.getSoundType();
                 if (entering && speed >= MODULATION$CRASH_SPEED) {
                     float volume = (float) Math.min(1.0, 0.4 + speed * 0.2);
-                    float pitch = sound.getPitch() * (0.9F + self.getRandom().nextFloat() * 0.2F);
-                    level.playSound(null, pos, sound.getBreakSound(), SoundSource.BLOCKS, volume, pitch);
+                    float pitch = 0.9F + self.getRandom().nextFloat() * 0.2F;
+                    modulation$playLeafSound(level, pos, state, true, volume, pitch);
                 } else if (self.getRandom().nextFloat() < (float) Math.min(1.0, speed)) {
                     float volume = (float) Math.min(0.55, 0.1 + speed * 0.35);
-                    float pitch = sound.getPitch() * (0.9F + self.getRandom().nextFloat() * 0.2F);
-                    level.playSound(null, pos, sound.getStepSound(), SoundSource.BLOCKS, volume, pitch);
+                    float pitch = 0.9F + self.getRandom().nextFloat() * 0.2F;
+                    modulation$playLeafSound(level, pos, state, false, volume, pitch);
                 }
             }
 

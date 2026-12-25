@@ -64,6 +64,7 @@ public class VanillaBugfixesModule extends AbstractModule {
     public static final BooleanTweak FIX_TWO_BY_TWO_SAPLINGS = DEF.bool("fix_two_by_two_saplings", true).group(WORLD).conflicts("debugify", "flwr-8187");
 
     //?}
+    //? if <26.4
     public static final BooleanTweak IMPROVED_FOG = DEF.bool("improved_fog", true).group(RENDERING);
     //? if <26.1 {
     public static final BooleanTweak FIX_CAVE_SKY = DEF.bool("fix_cave_sky", true).group(RENDERING);

@@ -1,6 +1,6 @@
 package com.evandev.modulation.mixin.minecraft.accessor;
 
-//? if >=26.1 {
+//? if >=26.1 && <26.4 {
 /*import com.mojang.blaze3d.pipeline.RenderPipeline;
 import net.minecraft.client.renderer.RenderPipelines;
 import org.spongepowered.asm.mixin.Mixin;

@@ -12,7 +12,6 @@ import net.minecraft.client.model.geom.builders.UVPair;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -21,7 +20,6 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
 
 import java.util.List;
 import java.util.Map;
@@ -32,6 +30,17 @@ import net.minecraft.client.resources.model.geometry.ItemQuads;
 
 import java.util.ArrayList;
 ^///?}
+//? if >=26.4 {
+/^import com.mojang.blaze3d.textures.GpuSampler;
+import com.mojang.blaze3d.textures.GpuTextureView;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureHandle;
+import net.minecraft.data.AtlasIds;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+^///?} else {
+import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.world.level.block.SoundType;
+//?}
 
 public class PixelConsistentDropsRenderer {
 
@@ -88,7 +97,7 @@ public class PixelConsistentDropsRenderer {
         if (!safe && !ensureMippedBlocks()) {
             return;
         }
-        boolean grass = block.defaultBlockState().getSoundType() == SoundType.GRASS || block.defaultBlockState().is(BlockTags.DIRT);
+        boolean grass = hasGrassSounds(block) || block.defaultBlockState().is(BlockTags.DIRT);
 
         ItemStackRenderStateAccessor accessor = (ItemStackRenderStateAccessor) state;
         ItemStackRenderState.LayerRenderState[] layers = accessor.modulation$getLayers();
@@ -120,10 +129,28 @@ public class PixelConsistentDropsRenderer {
         }
     }
 
+    private static boolean hasGrassSounds(Block block) {
+        //? if >=26.4 {
+        /^return block.defaultBlockState().getSounds().filter(BlockSoundSets.GRASS::equals).isPresent();
+        ^///?} else {
+        return block.defaultBlockState().getSoundType() == SoundType.GRASS;
+        //?}
+    }
+
     private static boolean ensureMippedBlocks() {
         if (mippedBlocks == null) {
             mippedBlocks = new MippedBlockAtlas();
+            //? if >=26.4 {
+            /^Minecraft.getInstance().getTextureManager().registerProvider(MIPPED_BLOCKS_LOCATION, new ExternalTextureProvider(mippedBlocks, (id, directory) -> {
+            }) {
+                @Override
+                public void releaseTexture(TextureHandle texture) {
+                    mippedBlocks.close();
+                }
+            });
+            ^///?} else {
             Minecraft.getInstance().getTextureManager().register(MIPPED_BLOCKS_LOCATION, mippedBlocks);
+            //?}
             mippedCutout = RenderTypes.entityCutout(MIPPED_BLOCKS_LOCATION);
             mippedTranslucent = RenderTypes.entityTranslucent(MIPPED_BLOCKS_LOCATION);
         }
@@ -182,6 +209,44 @@ public class PixelConsistentDropsRenderer {
                 uvs[0], uvs[1], uvs[2], uvs[3], quad.direction(), quad.materialInfo());
     }
 
+    //? if >=26.4 {
+    /^private static final class MippedBlockAtlas implements TextureHandle {
+
+        private final GpuSampler sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
+        private GpuTexture texture;
+        private GpuTextureView textureView;
+
+        private boolean sync() {
+            GpuTexture atlasTexture = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS).getTexture().texture();
+            if (atlasTexture != this.texture) {
+                this.close();
+                this.texture = atlasTexture;
+                if (atlasTexture.getMipLevels() > 1) {
+                    this.textureView = RenderSystem.getDevice().createTextureView(atlasTexture, 1, 1);
+                }
+            }
+            return this.textureView != null;
+        }
+
+        private void close() {
+            if (this.textureView != null) {
+                this.textureView.close();
+                this.textureView = null;
+            }
+            this.texture = null;
+        }
+
+        @Override
+        public GpuTextureView textureView() {
+            return this.textureView;
+        }
+
+        @Override
+        public GpuSampler sampler() {
+            return this.sampler;
+        }
+    }
+    ^///?} else {
     private static final class MippedBlockAtlas extends AbstractTexture {
 
         private MippedBlockAtlas() {
@@ -216,6 +281,7 @@ public class PixelConsistentDropsRenderer {
             this.texture = null;
         }
     }
+    //?}
 }
 *///?} else {
 import com.evandev.modulation.mixin.minecraft.accessor.MinecraftAccessor;

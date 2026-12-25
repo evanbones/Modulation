@@ -6,7 +6,9 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.BlockTransformer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelAccessor;
@@ -33,17 +35,26 @@ public abstract class BlockTransformerMixin {
 
     @Unique
     private static boolean modulation$isDisabled(BlockTransformer.BlockTransformData data) {
-        if (VanillaGameplayModule.DISABLE_AXE_STRIPPING.on() && data.sound().is(SoundEvents.AXE_STRIP.key())) {
+        if (VanillaGameplayModule.DISABLE_AXE_STRIPPING.on() && modulation$hasSound(data, SoundEvents.AXE_STRIP)) {
             return true;
         }
         if (VanillaGameplayModule.DISABLE_COPPER_SCRAPING.on()
                 && (data.particle() == BlockTransformer.TransformParticle.SCRAPE || data.particle() == BlockTransformer.TransformParticle.WAX_OFF)) {
             return true;
         }
-        if (VanillaGameplayModule.DISABLE_FARMLAND_CREATION.on() && data.sound().is(SoundEvents.HOE_TILL.key())) {
+        if (VanillaGameplayModule.DISABLE_FARMLAND_CREATION.on() && modulation$hasSound(data, SoundEvents.HOE_TILL)) {
             return true;
         }
-        return VanillaGameplayModule.DISABLE_PATH_CREATION.on() && data.sound().is(SoundEvents.SHOVEL_FLATTEN.key());
+        return VanillaGameplayModule.DISABLE_PATH_CREATION.on() && modulation$hasSound(data, SoundEvents.SHOVEL_FLATTEN);
+    }
+
+    @Unique
+    private static boolean modulation$hasSound(BlockTransformer.BlockTransformData data, Holder<SoundEvent> sound) {
+        //? if >=26.4 {
+        /^return data.sound().isPresent() && data.sound().get().is(sound.unwrapKey().orElseThrow());
+        ^///?} else {
+        return data.sound().is(sound.unwrapKey().orElseThrow());
+        //?}
     }
 }
 *///?}

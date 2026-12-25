@@ -73,6 +73,8 @@ public class ModulationConfigScreen {
                 .save(ModConfig::save);
 
         for (IModule module : ModuleManager.getModules()) {
+            if (module.getTweaks().isEmpty()) continue;
+
             ConfigCategory.Builder category = ConfigCategory.createBuilder()
                     .name(Component.translatable("config.modulation.module." + module.getId()));
             Map<String, OptionGroup.Builder> groups = new LinkedHashMap<>();

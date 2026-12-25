@@ -5,7 +5,7 @@ val RESOURCE_OVERLAYS: Map<String, String> = linkedMapOf(
     "pre-26.1" to "<26.1",
     "26.x" to ">=26.1",
     "26.1-26.2" to ">=26.1 <26.3",
-    "26.3" to ">=26.3",
+    "26.3" to ">=26.3 <26.4",
 )
 
 fun accessWidenerName(modId: String, unobfuscated: Boolean) =

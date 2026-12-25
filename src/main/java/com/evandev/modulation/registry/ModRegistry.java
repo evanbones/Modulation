@@ -8,9 +8,13 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
+//? if >=26.4 {
+/*import net.minecraft.world.level.block.sounds.BlockSoundSets;
+*///?} else {
+import net.minecraft.world.level.block.SoundType;
+//?}
 //? if >=26.1 {
 /*import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
@@ -29,7 +33,13 @@ public class ModRegistry {
     }
 
     public static Block createCastPost() {
-        return new CastPostBlock(blockProperties("cast_post").mapColor(MapColor.METAL).strength(5.0f, 6.0f).sound(SoundType.METAL).requiresCorrectToolForDrops().noOcclusion());
+        BlockBehaviour.Properties properties = blockProperties("cast_post").mapColor(MapColor.METAL).strength(5.0f, 6.0f).requiresCorrectToolForDrops().noOcclusion();
+        //? if >=26.4 {
+        /*properties.sound(BlockSoundSets.METAL);
+        *///?} else {
+        properties.sound(SoundType.METAL);
+        //?}
+        return new CastPostBlock(properties);
     }
 
     public static Item createCastPostItem() {

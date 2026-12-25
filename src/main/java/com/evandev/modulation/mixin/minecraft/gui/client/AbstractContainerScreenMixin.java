@@ -21,6 +21,8 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.player.LocalPlayer;
 //? if >=26.1
 //import net.minecraft.client.input.MouseButtonEvent;
+//? if >=26.4
+//import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -50,8 +52,10 @@ public abstract class AbstractContainerScreenMixin<T extends AbstractContainerMe
     @Shadow
     @Final
     protected T menu;
+    //? if <26.4 {
     @Shadow
     protected Slot hoveredSlot;
+    //?}
 
     protected AbstractContainerScreenMixin(Component title) {
         super(title);
@@ -85,7 +89,19 @@ public abstract class AbstractContainerScreenMixin<T extends AbstractContainerMe
     }
     //?}
 
-    //? if >=26.1 {
+    //? if >=26.4 {
+    /*@Shadow
+    protected abstract SlotWidget getHoveredSlot();
+
+    @Inject(method = "slotClicked", at = @At("HEAD"), cancellable = true)
+    private void modulation$onSlotWidgetClicked(SlotWidget widget, int slotId, int mouseButton, ClickType type, CallbackInfo ci) {
+        Slot slot = widget == null ? null : widget.slot();
+        boolean creative = (Object) this instanceof InventoryScreen && CreativeInventoryClicks.handle(slot, slotId, mouseButton, type);
+        if (creative || this.modulation$startCraftingDrag(slot, mouseButton, type)) {
+            ci.cancel();
+        }
+    }
+    *///?} else if >=26.1 {
     /*@Inject(method = "slotClicked(Lnet/minecraft/world/inventory/Slot;IILnet/minecraft/world/inventory/ClickType;)V", at = @At("HEAD"), cancellable = true)
     private void modulation$creativeInventoryClick(Slot slot, int slotId, int mouseButton, ClickType type, CallbackInfo ci) {
         if ((Object) this instanceof InventoryScreen && CreativeInventoryClicks.handle(slot, slotId, mouseButton, type)) {
@@ -94,18 +110,37 @@ public abstract class AbstractContainerScreenMixin<T extends AbstractContainerMe
     }
     *///?}
 
+    //? if <26.4 {
     @Inject(method = "slotClicked(Lnet/minecraft/world/inventory/Slot;IILnet/minecraft/world/inventory/ClickType;)V", at = @At("HEAD"), cancellable = true)
     private void modulation$onSlotClicked(Slot slot, int slotId, int mouseButton, ClickType type, CallbackInfo ci) {
-        if (VanillaGuiModule.CTRL_DRAG_TO_CRAFTING_GRID.on()) {
-            if (modulation$hasControlDown() && mouseButton == 0 && type == ClickType.PICKUP) {
-                if (slot != null && slot.container instanceof Inventory && slot.hasItem()) {
-                    modulation$processedDragSlots.clear();
-                    modulation$processedDragSlots.add(slot);
-                    modulation$transferSlotToCraftingGrid(slot);
-                    ci.cancel();
-                }
-            }
+        if (this.modulation$startCraftingDrag(slot, mouseButton, type)) {
+            ci.cancel();
         }
+    }
+    //?}
+
+    @Unique
+    private boolean modulation$startCraftingDrag(Slot slot, int mouseButton, ClickType type) {
+        if (!VanillaGuiModule.CTRL_DRAG_TO_CRAFTING_GRID.on() || !modulation$hasControlDown() || mouseButton != 0 || type != ClickType.PICKUP) {
+            return false;
+        }
+        if (slot == null || !(slot.container instanceof Inventory) || !slot.hasItem()) {
+            return false;
+        }
+        modulation$processedDragSlots.clear();
+        modulation$processedDragSlots.add(slot);
+        modulation$transferSlotToCraftingGrid(slot);
+        return true;
+    }
+
+    @Unique
+    private Slot modulation$hoveredSlot() {
+        //? if >=26.4 {
+        /*SlotWidget widget = this.getHoveredSlot();
+        return widget == null ? null : widget.slot();
+        *///?} else {
+        return this.hoveredSlot;
+        //?}
     }
 
     //? if >=26.1 {
@@ -118,7 +153,7 @@ public abstract class AbstractContainerScreenMixin<T extends AbstractContainerMe
     //?}
         if (VanillaGuiModule.CTRL_DRAG_TO_CRAFTING_GRID.on()) {
             if (modulation$hasControlDown() && button == InputConstants.MOUSE_BUTTON_LEFT) {
-                Slot slot = this.hoveredSlot;
+                Slot slot = this.modulation$hoveredSlot();
                 if (slot != null && slot.container instanceof Inventory && slot.hasItem()) {
                     if (!modulation$processedDragSlots.contains(slot)) {
                         modulation$processedDragSlots.add(slot);
