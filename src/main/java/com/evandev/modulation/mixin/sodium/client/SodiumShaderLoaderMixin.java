@@ -3,6 +3,7 @@ package com.evandev.modulation.mixin.sodium.client;
 //? if <26.1 {
 import com.evandev.modulation.Constants;
 import com.evandev.modulation.client.ImprovedFog;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -36,12 +37,12 @@ public abstract class SodiumShaderLoaderMixin {
     @Unique
     private static final String modulation$FOG_OVERRIDE = """
             vec4 modulation_linear_fog(vec4 inColor, float vertexDistance, vec4 fogColor, float fogStart, float fogEnd) {
-                return modulation_improved_fog(inColor, vertexDistance, fogStart, fogEnd, fogColor);
-            }
-
             #ifdef USE_FOG
-            #define _linearFog modulation_linear_fog
+                return modulation_improved_fog(inColor, vertexDistance, fogStart, fogEnd, fogColor);
+            #else
+                return inColor;
             #endif
+            }
             """;
 
     @Unique
@@ -65,6 +66,20 @@ public abstract class SodiumShaderLoaderMixin {
         }
 
         return patched;
+    }
+
+    @ModifyExpressionValue(method = "loadShader", at = @At(value = "INVOKE", target = "Lnet/caffeinemc/mods/sodium/client/gl/shader/ShaderLoader;getShaderSource"))
+    private static String modulation$redirectFogCall(String source, @Local(argsOnly = true) ResourceLocation name) {
+        if (!modulation$CHUNK_FRAGMENT.equals(name)) {
+            return source;
+        }
+
+        int main = source.lastIndexOf("void main(");
+        if (main < 0 || !source.contains("vec4 modulation_linear_fog(")) {
+            return source;
+        }
+
+        return source.substring(0, main) + source.substring(main).replace(" _linearFog(", " modulation_linear_fog(");
     }
 
     @WrapOperation(method = "loadShader", at = @At(value = "NEW", target = "net/caffeinemc/mods/sodium/client/gl/shader/GlShader"))
