@@ -1,3 +1,3 @@
 ### Fixed
 
-- Fixed Improved Fog not applying to terrain when Sodium and Veil are both installed.
+- Fixed Improved Fog leaving a ring of fog at the render distance when Voxy is installed on 1.21.1.

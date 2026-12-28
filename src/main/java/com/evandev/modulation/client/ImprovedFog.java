@@ -237,10 +237,26 @@ public final class ImprovedFog {
 
         bindSceneFramebuffer();
 
-        float farPlane = Math.max(minecraft.gameRenderer.getRenderDistance(), 32.0F);
+        float farPlane = terrainDistance(minecraft);
         renderFogStart = farPlane - Mth.clamp(farPlane / 10.0F, 4.0F, 64.0F);
         renderFogEnd = farPlane;
         active = true;
+    }
+
+    private static float terrainDistance(Minecraft minecraft) {
+        float farPlane = Math.max(minecraft.gameRenderer.getRenderDistance(), 32.0F);
+        boolean secondaryViewport = mainTargets != null;
+        if (secondaryViewport) {
+            return farPlane;
+        }
+
+        float lodDistance = VoxyLods.renderDistance();
+        if (lodDistance > farPlane) {
+            return lodDistance;
+        }
+
+        boolean fogPushedAway = RenderSystem.getShaderFogStart() > farPlane;
+        return fogPushedAway ? RenderSystem.getShaderFogEnd() : farPlane;
     }
 
     public static int redirectFramebuffer(int target, int framebuffer) {
